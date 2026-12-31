@@ -286,6 +286,7 @@ in
     extraConfig = ''
       set -g mouse on
       set -g allow-passthrough on
+      set -g window-status-current-style default
       bind -n M-k resize-pane -U 5
       bind -n M-j resize-pane -D 5
       bind -n M-h resize-pane -L 5

@@ -2,6 +2,11 @@ return {
   "folke/sidekick.nvim",
   opts = {
     cli = {
+      win = {
+        split = {
+          width = 0.35
+        }
+      },
       mux = {
         enabled = true,
         backend = "tmux",
