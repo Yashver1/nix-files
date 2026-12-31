@@ -159,6 +159,18 @@ in
     "/Library/TeX/texbin"
   ];
 
+  # Name and email are set per host.
+  programs.git = {
+    enable = true;
+    package = null; # use Homebrew's git, which is set up for the macOS keychain
+    signing.format = null;
+  };
+
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+  };
+
   programs.starship.enable = true;
 
   programs.fzf.enable = true;

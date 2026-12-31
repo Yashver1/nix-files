@@ -1,7 +1,12 @@
 # Personal only what shouldn't be shared with other Macs.
-{ pkgs, ... }:
+{ pkgs, user, ... }:
 {
   environment.systemPackages = [ pkgs.zsteg ];
+
+  home-manager.users.${user}.programs.git.settings.user = {
+    name = "Yashver1";
+    email = "yashvershori@gmail.com";
+  };
 
   homebrew = {
     brews = [

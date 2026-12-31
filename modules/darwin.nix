@@ -8,6 +8,7 @@
 {
   imports = [
     ./homebrew.nix
+    ./macos.nix
     inputs.home-manager.darwinModules.home-manager
   ];
 

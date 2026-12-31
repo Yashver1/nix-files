@@ -32,7 +32,6 @@
       "nmap"
       "google-benchmark"
       "chafa"
-      "delta"
       "xcodegen"
       "tldr"
       "thefuck"
