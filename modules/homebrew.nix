@@ -1,4 +1,25 @@
+# Homebrew setup and packages shared by every Mac.
 {
+  inputs,
+  lib,
+  user,
+  ...
+}:
+{
+  imports = [ inputs.nix-homebrew.darwinModules.nix-homebrew ];
+
+  nix-homebrew = {
+    enable = true;
+    inherit user;
+    autoMigrate = true;
+
+    trust.taps = [
+      "teamookla/speedtest"
+      "asmvik/formulae"
+      "felixkratz/formulae"
+    ];
+  };
+
   homebrew = {
     enable = true;
 
@@ -6,7 +27,7 @@
       "termshark"
       "tdf"
       "lsusb"
-      "speedtest"
+      "teamookla/speedtest/speedtest"
       "dust"
       "nmap"
       "google-benchmark"
@@ -30,14 +51,11 @@
       "cppcheck"
       "dos2unix"
       "fd"
-      "ffuf"
       "fmt"
       "fswatch"
-      "starship"
       "gh"
       "git"
       "go"
-      "gobuster"
       "imagemagick"
       "inetutils"
       "just"
@@ -50,19 +68,15 @@
       "php"
       "pnpm"
       "protobuf"
-      "pyenv"
+      "pyenv" # stays in brew: ~/.pyenv/shims hardcode its path
       "r"
       "gcc"
-      "radare2"
       "ripgrep"
       "rp"
       "wireshark"
-      "yazi"
-      "fzf"
       "unixodbc"
       "openssl"
       "wget"
-      "mysql"
       "zstd"
       "zlib"
       "pkg-config"
@@ -73,9 +87,8 @@
       "btop"
       "asmvik/formulae/yabai"
       "asmvik/formulae/skhd"
-      "sketchybar"
+      "felixkratz/formulae/sketchybar"
       "gpg"
-      "ghidra"
     ];
 
     casks = [
@@ -85,7 +98,6 @@
       "claude-code@latest"
       "chatgpt-classic"
       "inkscape"
-      "mullvad-vpn"
       "karabiner-elements"
       "slack"
       "ghostty"
@@ -97,7 +109,6 @@
       "pgadmin4"
       "stats"
       "tailscale-app"
-      "geekbench"
       "soundsource"
       "sioyek"
       "monitorcontrol"
@@ -131,14 +142,10 @@
     ];
 
     onActivation = {
-      cleanup = "none";
+      # Safe default; a host can opt in to "zap".
+      cleanup = lib.mkDefault "none";
       autoUpdate = true;
       upgrade = true;
-      extraFlags = [
-        "--force-cleanup"
-        "--zap"
-      ];
     };
-
   };
 }

@@ -1,7 +1,8 @@
+# System settings shared by every Mac.
 {
   pkgs,
   inputs,
-  nixpkgs,
+  user,
   ...
 }:
 {
@@ -10,7 +11,10 @@
     inputs.home-manager.darwinModules.home-manager
   ];
 
+  nixpkgs.hostPlatform = "aarch64-darwin";
   nixpkgs.config.allowUnfree = true;
+
+  # Nix itself is not managed by nix-darwin.
   nix.enable = false;
 
   environment.systemPackages = with pkgs; [
@@ -23,31 +27,21 @@
     nixfmt
     nix-search-tv
     patchelf
-    zsteg
   ];
 
-  services.tailscale.enable = true;
+  system.primaryUser = user;
 
-  system.primaryUser = "yashver";
-  # Necessary for using flakes on this system.
-  nix.settings.experimental-features = "nix-command flakes";
-
-  users.users.yashver = {
-    name = "yashver";
-    home = "/Users/yashver";
+  users.users.${user} = {
+    name = user;
+    home = "/Users/${user}";
     shell = pkgs.zsh;
   };
 
   home-manager = {
-    extraSpecialArgs = { inherit inputs; };
-    users = {
-      "yashver" = import ./home.nix;
-    };
+    extraSpecialArgs = { inherit inputs user; };
+    users.${user} = import ./home.nix;
     backupFileExtension = "backup";
   };
-
-  # Enable alternative shell support in nix-darwin.
-  # programs.fish.enable = true;
 
   # Set Git commit hash for darwin-version.
   system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
@@ -55,7 +49,4 @@
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
   system.stateVersion = 6;
-
-  # The platform the configuration will be used on.
-  nixpkgs.hostPlatform = "aarch64-darwin";
 }

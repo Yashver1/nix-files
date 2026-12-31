@@ -1,12 +1,15 @@
+# User environment shared by every Mac.
 {
   inputs,
   config,
   lib,
   pkgs,
+  user,
   ...
 }:
 let
-  dotfiles = "${config.home.homeDirectory}/.config/nix/dotfiles";
+  flake = "${config.home.homeDirectory}/.config/nix";
+  dotfiles = "${flake}/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
 in
 {
@@ -18,14 +21,8 @@ in
     "sketchybar".source = link "sketchybar";
   };
 
-
-  imports = [
-  ];
-
-  # Home Manager needs a bit of information about you and the paths it should
-  # manage.
-  home.username = "yashver";
-  home.homeDirectory = "/Users/yashver";
+  home.username = user;
+  home.homeDirectory = "/Users/${user}";
 
   # This value determines the Home Manager release that your configuration is
   # compatible with. This helps avoid breakage when a new Home Manager release
@@ -36,61 +33,9 @@ in
   # release notes.
   home.stateVersion = "25.05"; # Please read the comment before changing.
 
-  # The home.packages option allows you to install Nix packages into your
-  # environment.
-  home.packages = with pkgs; [
+  home.packages = [
     inputs.nixpkgs-nvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.neovim
-    # # Adds the 'hello' command to your environment. It prints a friendly
-    # # "Hello, world!" when run.
-    # pkgs.hello
-    hello
-
-    # # It is sometimes useful to fine-tune packages, for example, by applying
-    # # overrides. You can do that directly here, just don't forget the
-    # # parentheses. Maybe you want to install Nerd Fonts with a limited number of
-    # # fonts?
-    # (pkgs.nerdfonts.override { fonts = [ "FantasqueSansMono" ]; })
-
-    # # You can also create simple shell scripts directly inside your
-    # # configuration. For example, this adds a command 'my-hello' to your
-    # # environment:
-    # (pkgs.writeShellScriptBin "my-hello" ''
-    #   echo "Hello, ${config.home.username}!"
-    # '')
   ];
-
-  # Home Manager is pretty good at managing dotfiles. The primary way to manage
-  # plain files is through 'home.file'.
-  # home.file = {
-  # # Building this configuration will create a copy of 'dotfiles/screenrc' in
-  # # the Nix store. Activating the configuration will then make '~/.screenrc' a
-  # # symlink to the Nix store copy.
-  # ".screenrc".source = dotfiles/screenrc;
-
-  # # You can also set the file content immediately.
-  # ".gradle/gradle.properties".text = ''
-  #   org.gradle.console=verbose
-  #   org.gradle.daemon.idletimeout=3600000
-  # '';
-  # };
-
-  # Home Manager can also manage your environment variables through
-  # 'home.sessionVariables'. These will be explicitly sourced when using a
-  # shell provided by Home Manager. If you don't want to manage your shell
-  # through Home Manager then you have to manually source 'hm-session-vars.sh'
-  # located at either
-  #
-  #  ~/.nix-profile/etc/profile.d/hm-session-vars.sh
-  #
-  # or
-  #
-  #  ~/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh
-  #
-  # or
-  #
-  #  /etc/profiles/per-user/yash/etc/profile.d/hm-session-vars.sh
-  #
-  #
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
@@ -125,9 +70,10 @@ in
     shellAliases = {
       la = "broot -sdph";
       ls = "lsd";
-      gnb = " git -C /Users/yashver/.config/nix add . && git -C /Users/yashver/.config/nix commit -m 'flake update: nix-darwin (mac-pro)' && git -C /Users/yashver/.config/nix push origin HEAD && sudo darwin-rebuild switch --flake /Users/yashver/.config/nix/";
+      # Build first, so a config that doesn't build never gets committed or pushed.
+      gnb = "git -C ${flake} add . && nix build --no-link \"${flake}#darwinConfigurations.$(scutil --get LocalHostName).system\" && git -C ${flake} commit -m \"flake update: nix-darwin ($(scutil --get LocalHostName))\" && git -C ${flake} push origin HEAD && sudo darwin-rebuild switch --flake ${flake}";
       ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
-      nb = "sudo darwin-rebuild switch --flake /Users/yashver/.config/nix/";
+      nb = "sudo darwin-rebuild switch --flake ${flake}";
     };
 
     localVariables = {
@@ -143,41 +89,23 @@ in
           ZVM_NORMAL_MODE_CURSOR=$ZVM_CURSOR_BLOCK
           ZVM_INSERT_MODE_CURSOR=$ZVM_CURSOR_BEAM
           ZVM_SYSTEM_CLIPBOARD_ENABLED=true
-          ZVM_VI_HIGHLIGHT_BACKGROUND=white
           ZVM_VI_HIGHLIGHT_BACKGROUND=black
         }
       '')
       ''
-      # Pyenv
-      export PYENV_ROOT="$HOME/.pyenv"
-      [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-      eval "$(pyenv init -)"
+        # Pyenv
+        export PYENV_ROOT="$HOME/.pyenv"
+        [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
+        eval "$(pyenv init -)"
 
-      # Yazi
-      function y() {
-        local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
-        yazi "$@" --cwd-file="$tmp"
-        IFS= read -r -d \'\' cwd < "$tmp"
-        [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
-        rm -f -- "$tmp"
-      }
+        # f*ck
+        eval $(thefuck --alias)
 
-      # Zoxide using homebrew opts
-
-      # fzf
-      source <(fzf --zsh)
-
-      #starship
-      eval "$(starship init zsh)"
-
-      # f*ck
-      eval $(thefuck --alias)
-
-      # NVM (Homebrew) [WILL use omz plugin instead]
-      # export HOMEBREW_PREFIX="/opt/homebrew"
-      # export NVM_DIR="$HOME/.nvm"
-      # [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
-      # [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
+        # NVM (Homebrew) [WILL use omz plugin instead]
+        # export HOMEBREW_PREFIX="/opt/homebrew"
+        # export NVM_DIR="$HOME/.nvm"
+        # [ -s "$HOMEBREW_PREFIX/opt/nvm/nvm.sh" ] && \. "$HOMEBREW_PREFIX/opt/nvm/nvm.sh"
+        # [ -s "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm" ] && \. "$HOMEBREW_PREFIX/opt/nvm/etc/bash_completion.d/nvm"
       ''
     ];
 
@@ -218,12 +146,10 @@ in
         "macos"
         "zsh-interactive-cd"
       ];
-      theme = "robbyrussell";
     };
   };
 
   home.sessionPath = [
-    "/usr/local/bin/code"
     "$HOME/.local/bin"
     "$HOME/.avm/bin"
     "/opt/homebrew/bin"
@@ -232,6 +158,10 @@ in
     "$HOME/.cargo/bin"
     "/Library/TeX/texbin"
   ];
+
+  programs.starship.enable = true;
+
+  programs.fzf.enable = true;
 
   programs.zoxide = {
     enable = true;
@@ -247,7 +177,8 @@ in
     enable = true;
 
     prefix = "C-\\\\";
-    sensibleOnTop = true;
+    # Loaded from `plugins` below instead, so its settings win over the defaults.
+    sensibleOnTop = false;
     shell = "${pkgs.zsh}/bin/zsh";
     plugins = with pkgs.tmuxPlugins; [
       sensible
@@ -295,6 +226,8 @@ in
       bind -r C-h previous-window
       bind -r C-l next-window
       bind-key L last-window
+      bind-key b last-window
+      bind r source-file ~/.config/tmux/tmux.conf \; display "tmux reloaded"
       setw -g mode-keys vi
 
       bind-key | split-window -h -c "#{pane_current_path}"

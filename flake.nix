@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
+    # Pinned separately so neovim doesn't change with nixpkgs updates.
     nixpkgs-nvim.url = "github:nixos/nixpkgs/0182a361324364ae3f436a63005877674cf45efb";
 
     home-manager = {
@@ -20,41 +21,29 @@
       url = "github:zhaofengli/nix-homebrew";
       inputs.brew-src.url = "github:Homebrew/brew/main";
     };
-
   };
 
   outputs =
-    inputs@{
-      self,
-      nix-darwin,
-      nixpkgs,
-      nix-homebrew,
-      ...
-    }:
+    inputs@{ nix-darwin, ... }:
+    let
+      # `user` is the macOS account name on that machine.
+      mkDarwin =
+        { user, host }:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit inputs user; };
+          modules = [
+            ./modules/darwin.nix
+            host
+          ];
+        };
+    in
     {
-      darwinConfigurations."Yashvers-MacBook-Pro" = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./giratina/configuration.nix
-          nix-homebrew.darwinModules.nix-homebrew
-          {
-            nix-homebrew = {
-              enable = true;
-              user = "yashver";
-              autoMigrate = true;
-
-              trust = {
-                taps = [
-                  "teamookla/speedtest"
-                  "asmvik/formulae"
-                  "felixkratz/formulae"
-                ];
-              };
-            };
-          }
-        ];
+      # Each name must match `scutil --get LocalHostName` on that Mac.
+      darwinConfigurations = {
+        "Yashvers-MacBook-Pro" = mkDarwin {
+          user = "yashver";
+          host = ./hosts/giratina;
+        };
       };
-
     };
 }
