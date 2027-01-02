@@ -5,7 +5,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
     # Pinned separately so neovim doesn't change with nixpkgs updates.
-    nixpkgs-nvim.url = "github:nixos/nixpkgs/0182a361324364ae3f436a63005877674cf45efb";
+    # nixpkgs-nvim.url = "github:nixos/nixpkgs/0182a361324364ae3f436a63005877674cf45efb";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -19,7 +19,13 @@
 
     nix-homebrew = {
       url = "github:zhaofengli/nix-homebrew";
-      inputs.brew-src.url = "github:Homebrew/brew/main";
+      inputs.brew-src.follows = "brew-src";
+    };
+
+    # Top-level so flake.lock pins it; move it with `nix flake update brew-src`.
+    brew-src = {
+      url = "github:Homebrew/brew/main";
+      flake = false;
     };
   };
 

@@ -1,7 +1,12 @@
 # Personal only what shouldn't be shared with other Macs.
 { pkgs, user, ... }:
 {
-  environment.systemPackages = [ pkgs.zsteg ];
+  environment.systemPackages = [
+    pkgs.zsteg
+    pkgs.claude-agent-acp
+    pkgs.codex-acp
+    pkgs.antigravity-cli
+  ];
 
   home-manager.users.${user}.programs.git.settings.user = {
     name = "Yashver1";
@@ -23,7 +28,6 @@
       "tidal"
     ];
 
-    # Uninstall anything that isn't listed in this config.
     onActivation.cleanup = "zap";
   };
 }

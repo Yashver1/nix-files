@@ -19,6 +19,7 @@
   nix.enable = false;
 
   environment.systemPackages = with pkgs; [
+    tree-sitter
     ngrok
     ttyper
     fastfetch

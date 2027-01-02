@@ -24,6 +24,7 @@
     enable = true;
 
     brews = [
+      "neovim"
       "termshark"
       "tdf"
       "lsusb"

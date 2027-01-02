@@ -34,7 +34,7 @@ in
   home.stateVersion = "25.05"; # Please read the comment before changing.
 
   home.packages = [
-    inputs.nixpkgs-nvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.neovim
+    #inputs.nixpkgs-nvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.neovim
   ];
 
   # Let Home Manager install and manage itself.
@@ -71,7 +71,8 @@ in
       la = "broot -sdph";
       ls = "lsd";
       # Build first, so a config that doesn't build never gets committed or pushed.
-      gnb = "git -C ${flake} add . && nix build --no-link \"${flake}#darwinConfigurations.$(scutil --get LocalHostName).system\" && git -C ${flake} commit -m \"flake update: nix-darwin ($(scutil --get LocalHostName))\" && git -C ${flake} push origin HEAD && sudo darwin-rebuild switch --flake ${flake}";
+      # The build can update flake.lock, so stage it again before committing.
+      gnb = "git -C ${flake} add . && nix build --no-link \"${flake}#darwinConfigurations.$(scutil --get LocalHostName).system\" && git -C ${flake} add flake.lock && git -C ${flake} commit -m \"flake update: nix-darwin ($(scutil --get LocalHostName))\" && git -C ${flake} push origin HEAD && sudo darwin-rebuild switch --flake ${flake}";
       ns = "nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history";
       nb = "sudo darwin-rebuild switch --flake ${flake}";
     };
@@ -100,6 +101,12 @@ in
 
         # f*ck
         eval $(thefuck --alias)
+
+        # nvm stays lazy, but programs like nvim need a real node on PATH.
+        # Uses the newest installed version; `nvm use` still overrides it.
+        node_dirs=($HOME/.nvm/versions/node/*(N/nOn))
+        (( $#node_dirs )) && path=($node_dirs[1]/bin $path)
+        unset node_dirs
 
         # NVM (Homebrew) [WILL use omz plugin instead]
         # export HOMEBREW_PREFIX="/opt/homebrew"

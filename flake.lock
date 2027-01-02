@@ -3,16 +3,16 @@
     "brew-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1798778009,
-        "narHash": "sha256-ccLvVAbUrzwKvD5Zep6ZUt4gKtUwuzTPnFEgn6ielLg=",
+        "lastModified": 1798794913,
+        "narHash": "sha256-+3kbNcn1z8ZWHJKwq7rddlXYC73o3vSl7PxKsVLorXQ=",
         "owner": "Homebrew",
         "repo": "brew",
-        "rev": "6845f1aa20bedf432df79ea1bbbbcbcad407eff5",
+        "rev": "e89a1067483cd5ba290be30985bb67604ae7889e",
         "type": "github"
       },
       "original": {
         "owner": "Homebrew",
-        "ref": "7.0.15",
+        "ref": "main",
         "repo": "brew",
         "type": "github"
       }
@@ -60,7 +60,9 @@
     },
     "nix-homebrew": {
       "inputs": {
-        "brew-src": "brew-src"
+        "brew-src": [
+          "brew-src"
+        ]
       },
       "locked": {
         "lastModified": 1795755327,
@@ -92,29 +94,13 @@
         "type": "github"
       }
     },
-    "nixpkgs-nvim": {
-      "locked": {
-        "lastModified": 1771369470,
-        "narHash": "sha256-0NBlEBKkN3lufyvFegY4TYv5mCNHbi5OmBDrzihbBMQ=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "0182a361324364ae3f436a63005877674cf45efb",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "0182a361324364ae3f436a63005877674cf45efb",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
+        "brew-src": "brew-src",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-nvim": "nixpkgs-nvim"
+        "nixpkgs": "nixpkgs"
       }
     }
   },
